@@ -1,0 +1,35 @@
+name: OKX hypothesis study v2.3.5
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  study:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Recreate baseline research events
+        env:
+          H1_BARS: '2000'
+          H4_BARS: '650'
+          FEE_BPS: '5'
+          SLIPPAGE_BPS: '2'
+          MAX_COST_R: '0.25'
+          MIN_STOP_ATR: '0.5'
+        run: python validate_v2_3_3.py
+      - name: Run frozen descriptive hypotheses
+        run: python hypotheses_v2_3_5.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: hypothesis-study-v2-3-5
+          path: |
+            hypotheses_report_v2_3_5.json
+            hypotheses_comparison_v2_3_5.csv
+            events_v2_3_3.csv
+            report_v2_3_3.json
+          if-no-files-found: ignore
