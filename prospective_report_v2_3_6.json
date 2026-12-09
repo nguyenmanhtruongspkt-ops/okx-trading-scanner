@@ -13,13 +13,7 @@
     "TIME_EXIT": 0
   },
   "status_counts": {},
-  "warnings": [
-    "BTC: no fresh eligible candle",
-    "ETH: no fresh eligible candle",
-    "BNB: no fresh eligible candle",
-    "SOL: no fresh eligible candle",
-    "XRP: no fresh eligible candle"
-  ],
+  "warnings": [],
   "limitations": [
     "Prospective candle-close observations; next-bar open is a proxy, not a verified fill",
     "Same-bar stop and target conservatively stop first; gaps and execution not modeled",
