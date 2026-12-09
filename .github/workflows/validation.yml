@@ -1,0 +1,24 @@
+name: OKX validation v2.3.1
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Run event study
+        run: python validate_v2_3_1.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: validation-v2-3-1
+          path: |
+            validation_report.json
+            validation_events.csv
+          if-no-files-found: ignore
