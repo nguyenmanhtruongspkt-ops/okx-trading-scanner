@@ -1,98 +1,122 @@
-"""OKX price-action research scanner. No order placement; heuristic scores are NOT probabilities."""
+"""OKX Price Action Scanner v2.1: educational watchlist, no order placement."""
 import json, os, time, urllib.parse, urllib.request
 from datetime import datetime, timezone
 
-COINS = ('BTC','ETH','BNB','SOL','XRP')
+COINS = ('BTC', 'ETH', 'BNB', 'SOL', 'XRP')
 BASE = 'https://www.okx.com/api/v5/market/candles'
-RISK_USDT = 350 * 0.005
-MIN_RR = 2.0
 
 def fetch(coin, bar):
-    query = urllib.parse.urlencode({'instId':f'{coin}-USDT-SWAP','bar':bar,'limit':100})
-    req = urllib.request.Request(BASE+'?'+query,headers={'User-Agent':'OKX-PA-Scanner/2.0'})
-    with urllib.request.urlopen(req, timeout=20) as r: payload=json.load(r)
-    if payload.get('code')!='0': raise ValueError('OKX response: '+str(payload.get('msg')))
-    rows=[]
-    for x in payload.get('data',[]):
-        if x[8]!='1': continue
-        rows.append({'ts':int(x[0]),'o':float(x[1]),'h':float(x[2]),'l':float(x[3]),'c':float(x[4]),'vol_usdt':float(x[7])})
-    rows.sort(key=lambda x:x['ts'])
-    if len(rows)<55: raise ValueError('Fewer than 55 confirmed candles')
-    period_ms={'15m':900000,'1H':3600000,'4H':14400000}[bar]
-    if int(time.time()*1000)-rows[-1]['ts']>period_ms*4: raise ValueError('Stale candles')
+    query = urllib.parse.urlencode({'instId': f'{coin}-USDT-SWAP', 'bar': bar, 'limit': 100})
+    req = urllib.request.Request(BASE + '?' + query, headers={'User-Agent': 'OKX-PA-Scanner/2.1'})
+    with urllib.request.urlopen(req, timeout=25) as response:
+        body = json.load(response)
+    if body.get('code') != '0':
+        raise ValueError('OKX error: ' + str(body.get('msg')))
+    rows = []
+    for r in body.get('data', []):
+        if len(r) < 9 or r[8] != '1':
+            continue
+        rows.append({'ts': int(r[0]), 'o': float(r[1]), 'h': float(r[2]),
+                     'l': float(r[3]), 'c': float(r[4]), 'quote_volume': float(r[7])})
+    rows.sort(key=lambda x: x['ts'])
+    if len(rows) < 60 or any(x['l'] <= 0 or x['h'] < x['l'] for x in rows):
+        raise ValueError('Insufficient or invalid completed candles')
     return rows
 
-def atr(rows,n=14):
-    tr=[]
-    for a,b in zip(rows[-n-1:-1],rows[-n:]):
-        tr.append(max(b['h']-b['l'],abs(b['h']-a['c']),abs(b['l']-a['c'])))
-    return sum(tr)/len(tr)
+def swings(rows, width=2):
+    highs, lows = [], []
+    for i in range(width, len(rows)-width):
+        segment = rows[i-width:i+width+1]
+        if rows[i]['h'] == max(x['h'] for x in segment) and sum(x['h']==rows[i]['h'] for x in segment)==1:
+            highs.append(rows[i]['h'])
+        if rows[i]['l'] == min(x['l'] for x in segment) and sum(x['l']==rows[i]['l'] for x in segment)==1:
+            lows.append(rows[i]['l'])
+    return highs, lows
+
+def trend4(rows):
+    hi, lo = swings(rows[-65:])
+    if len(hi) < 2 or len(lo) < 2:
+        return 'MIXED', 'Not enough confirmed swing pivots'
+    if hi[-1] > hi[-2] and lo[-1] > lo[-2]:
+        return 'UP', 'Higher swing high and higher swing low'
+    if hi[-1] < hi[-2] and lo[-1] < lo[-2]:
+        return 'DOWN', 'Lower swing high and lower swing low'
+    return 'MIXED', 'Conflicting swing highs and lows'
 
 def evaluate(coin):
-    h4=fetch(coin,'4H'); h1=fetch(coin,'1H'); m15=fetch(coin,'15m')
-    last=h1[-1]; previous=h1[-2]; context=h1[-22:-2]
-    resistance=max(x['h'] for x in context); support=min(x['l'] for x in context)
-    a=atr(h1); price=last['c']
-    trend='UP' if h4[-1]['c']>h4[-21]['c'] and h4[-1]['c']>h4[-6]['c'] else ('DOWN' if h4[-1]['c']<h4[-21]['c'] and h4[-1]['c']<h4[-6]['c'] else 'MIXED')
-    body=abs(last['c']-last['o']); rng=max(last['h']-last['l'],1e-12)
-    avgvol=sum(x['vol_usdt'] for x in h1[-21:-1])/20
-    vol_ratio=last['vol_usdt']/max(avgvol,1)
-    # Price action: confirmed close outside prior 20-bar range, strong body, 4H agreement.
-    direction=None; level=None
-    if price>resistance and last['c']>last['o'] and trend=='UP': direction='LONG'; level=resistance
-    elif price<support and last['c']<last['o'] and trend=='DOWN': direction='SHORT'; level=support
-    # Require candle body and volume; retest is NOT yet validated.
-    score=0; reason=[]
-    if direction:
-        score=40
-        score+=20 # 4H trend agreement
-        if body/rng>=0.55: score+=15
-        else: reason.append('Weak breakout candle')
-        if vol_ratio>=1.2: score+=10
-        else: reason.append('Volume not elevated')
-        if abs(price-level)>=0.15*a: score+=10
-        if m15[-1]['c']>m15[-5]['c'] and direction=='LONG' or m15[-1]['c']<m15[-5]['c'] and direction=='SHORT': score+=5
-    result={'coin':coin,'trend_4h':trend,'last_1h_close':price,'last_1h_utc':datetime.fromtimestamp(last['ts']/1000,timezone.utc).isoformat(),'support_20h':round(support,6),'resistance_20h':round(resistance,6),'atr_1h':round(a,6),'volume_ratio':round(vol_ratio,2),'direction':direction or 'WAIT','score':score,'status':'WAIT','reason':reason}
-    if not direction: result['reason']=['No aligned confirmed 1H range breakout']; return result
-    # Stops behind breakout bar / structure, with ATR buffer; target is hypothetical 2R, not verified resistance.
-    buffer=0.15*a
-    stop=min(last['l'],level)-buffer if direction=='LONG' else max(last['h'],level)+buffer
-    distance=abs(price-stop)
-    if distance<=0 or distance/price>0.05: result['reason'].append('Invalid or wide stop'); return result
-    target=price+(2*distance if direction=='LONG' else -2*distance)
-    qty=RISK_USDT/distance
-    result.update({'entry_reference':round(price,6),'stop_reference':round(stop,6),'target_2R_reference':round(target,6),'risk_usdt_before_costs':RISK_USDT,'base_qty_reference':round(qty,8),'notional_usdt_reference':round(qty*price,2),'margin_at_3x_reference':round(qty*price/3,2),'rr_gross':2.0})
-    # No automatic executable alert: breakout alone is insufficient without retest, cost & contract checks.
-    result['status']='WATCH_RETEST' if score>=85 else 'WAIT'
-    result['reason'].append('Retest, fee/funding, contract lot size and liquidation NOT verified')
-    return result
+    h1, h4 = fetch(coin, '1H'), fetch(coin, '4H')
+    t, why = trend4(h4)
+    latest = h1[-1]
+    prior = h1[-21:-1]
+    resistance = max(x['h'] for x in prior)
+    support = min(x['l'] for x in prior)
+    span = latest['h'] - latest['l']
+    avg_span = sum(x['h']-x['l'] for x in h1[-21:-1]) / 20
+    avg_volume = sum(x['quote_volume'] for x in h1[-21:-1]) / 20
+    vol_ratio = latest['quote_volume'] / avg_volume if avg_volume else 0
+    # Confirmation based on a completed 1H candle, with a simple volume and range gate.
+    bullish = latest['c'] > resistance and latest['c'] > latest['o'] and t == 'UP'
+    bearish = latest['c'] < support and latest['c'] < latest['o'] and t == 'DOWN'
+    strong = span >= 0.8 * avg_span and vol_ratio >= 1.1
+    near = 0.35 * avg_span
+    if bullish or bearish:
+        direction = 'LONG' if bullish else 'SHORT'
+        status = 'WATCH RETEST' if strong else 'WATCH WEAK BREAK'
+        score = 60 + (15 if strong else 0) + (10 if vol_ratio >= 1.5 else 0)
+        explanation = '1H closed beyond previous 20-bar range; wait for a valid retest and rejection'
+    elif t == 'UP' and resistance-latest['c'] <= near and latest['c'] <= resistance:
+        direction, status, score = 'LONG', 'WATCH', 40
+        explanation = 'Price near 1H resistance, no confirmed breakout'
+    elif t == 'DOWN' and latest['c']-support <= near and latest['c'] >= support:
+        direction, status, score = 'SHORT', 'WATCH', 40
+        explanation = 'Price near 1H support, no confirmed breakdown'
+    else:
+        direction, status, score = 'NONE', 'WAIT', 0
+        explanation = 'No aligned completed-candle breakout or proximity setup'
+    return {'coin': coin, 'trend4': t, 'trend_reason': why, 'direction': direction,
+            'status': status, 'score': score, 'close': latest['c'],
+            'support': support, 'resistance': resistance, 'volume_ratio': round(vol_ratio,2),
+            'reason': explanation, 'missing': 'Retest confirmation, invalidation/SL, net R:R, fee/funding check',
+            'last_closed_1h_utc': datetime.fromtimestamp(latest['ts']/1000,timezone.utc).isoformat()}
 
-def send_telegram(message):
-    token=os.environ.get('TELEGRAM_BOT_TOKEN'); chat=os.environ.get('TELEGRAM_CHAT_ID')
-    if not token or not chat: print('Telegram secrets absent; report only'); return
-    url='https://api.telegram.org/bot'+token+'/sendMessage'
-    data=urllib.parse.urlencode({'chat_id':chat,'text':message}).encode()
-    with urllib.request.urlopen(urllib.request.Request(url,data=data),timeout=20) as r:
-        response=json.load(r)
-    if not response.get('ok'): raise RuntimeError('Telegram rejected message')
+def send_telegram(text):
+    token, chat = os.getenv('TELEGRAM_BOT_TOKEN'), os.getenv('TELEGRAM_CHAT_ID')
+    if not token or not chat:
+        print('Telegram secrets absent; saved report only')
+        return
+    url = 'https://api.telegram.org/bot' + token + '/sendMessage'
+    req = urllib.request.Request(url, data=urllib.parse.urlencode({'chat_id': chat, 'text': text}).encode())
+    with urllib.request.urlopen(req, timeout=25) as response:
+        body = json.load(response)
+    if not body.get('ok'):
+        raise RuntimeError('Telegram API rejected message')
 
 def main():
-    results=[]; errors=[]
+    result, errors = [], []
     for coin in COINS:
-        try: results.append(evaluate(coin))
-        except Exception as e: errors.append(f'{coin}: {type(e).__name__}: {e}')
-        time.sleep(.3)
-    results.sort(key=lambda r:r['score'],reverse=True)
-    report={'generated_utc':datetime.now(timezone.utc).isoformat(),'method':'heuristic breakout watch, not backtested, not trade signals','results':results,'errors':errors}
-    with open('report.json','w',encoding='utf-8') as f: json.dump(report,f,indent=2,ensure_ascii=False)
-    if not results: raise RuntimeError('All market fetches failed: '+'; '.join(errors))
-    lines=['OKX PA Scanner v2 | '+report['generated_utc'][:16]+' UTC','WATCHLIST ONLY - no orders / no entry signals']
-    for r in results:
-        lines.append(f"{r['coin']}: {r['direction']} | {r['score']}/100 | {r['status']} | 4H {r['trend_4h']} | close {r['last_1h_close']:g}")
-    if errors: lines.append('Errors: '+'; '.join(errors))
-    lines.append('Scores are rule-based, NOT win probabilities. Validate retest, fees, funding, sizing and stop manually.')
-    message='\n'.join(lines)
-    print(message)
-    send_telegram(message)
+        try:
+            result.append(evaluate(coin))
+        except Exception as exc:
+            errors.append(f'{coin}: {exc}')
+        time.sleep(0.3)
+    result.sort(key=lambda x: x['score'], reverse=True)
+    report = {'version':'2.1','generated_utc':datetime.now(timezone.utc).isoformat(),
+              'results':result,'errors':errors,
+              'disclaimer':'Watchlist only. Score is heuristic, not probability. No entry or orders.'}
+    with open('report.json','w',encoding='utf-8') as f:
+        json.dump(report,f,indent=2,ensure_ascii=False)
+    lines = ['OKX PA Scanner v2.1 | '+report['generated_utc'][:16]+' UTC',
+             'WATCHLIST ONLY - no orders / no entry signals']
+    for x in result:
+        lines.append(f"{x['coin']}: {x['status']} {x['direction']} | {x['score']}/100 | 4H {x['trend4']} | close {x['close']:g}")
+        lines.append(f"  1H S/R {x['support']:g} / {x['resistance']:g} | {x['reason']}")
+    if errors:
+        lines.append('ERRORS: '+'; '.join(errors))
+    lines.append('Retest + SL + net R:R >= 2 + fees/funding required before trade. Scores are not win probabilities.')
+    print('\n'.join(lines))
+    if not result:
+        raise RuntimeError('No valid market data')
+    send_telegram('\n'.join(lines))
 
-if __name__=='__main__': main()
+if __name__ == '__main__':
+    main()
