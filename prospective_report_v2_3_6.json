@@ -1,0 +1,29 @@
+{
+  "version": "2.3.6",
+  "frozen_at_utc": "2026-12-09T07:43:21.475000+00:00",
+  "frozen_scanner_sha256": "86ccc43fae54a406483648da75053a2d2b9e08b4ed593795bf827e05232a9125",
+  "frozen_study_sha256": "5eaead137df3383b823c76571a6500ec8e85e859433f322f6be4b602963f4c2f",
+  "total_candidates": 0,
+  "closed": 0,
+  "mean_net_r": null,
+  "sum_net_r": 0,
+  "outcomes": {
+    "TARGET_FIRST": 0,
+    "STOP_FIRST": 0,
+    "TIME_EXIT": 0
+  },
+  "status_counts": {},
+  "warnings": [
+    "BTC: no fresh eligible candle",
+    "ETH: no fresh eligible candle",
+    "BNB: no fresh eligible candle",
+    "SOL: no fresh eligible candle",
+    "XRP: no fresh eligible candle"
+  ],
+  "limitations": [
+    "Prospective candle-close observations; next-bar open is a proxy, not a verified fill",
+    "Same-bar stop and target conservatively stop first; gaps and execution not modeled",
+    "Fees and slippage are assumptions; funding and portfolio risk excluded",
+    "Missed signal candles are not retrospectively reconstructed"
+  ]
+}
