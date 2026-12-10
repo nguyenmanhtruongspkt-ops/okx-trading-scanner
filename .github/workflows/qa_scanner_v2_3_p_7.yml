@@ -1,0 +1,25 @@
+name: OKX scanner v2.3-P.7 candle-level structural audit
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Run P.7 audit
+        run: python qa_scanner_v2_3_p_7.py
+      - name: Upload reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: scanner-v2-3-p-7-audit
+          path: |
+            qa_scanner_v2_3_p_7_report.json
+            qa_scanner_v2_3_p_7_events.csv
+          if-no-files-found: warn
