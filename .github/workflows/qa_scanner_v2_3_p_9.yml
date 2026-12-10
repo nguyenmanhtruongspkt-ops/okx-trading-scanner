@@ -1,0 +1,24 @@
+name: OKX scanner v2.3-P.9 pivot and formula reconciliation
+on:
+  workflow_dispatch:
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Run P.9
+        run: python qa_scanner_v2_3_p_9.py
+      - name: Upload P.9 report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: scanner-v2-3-p-9-audit
+          if-no-files-found: warn
+          path: |
+            qa_scanner_v2_3_p_9_report.json
+            qa_scanner_v2_3_p_9_reconciliation.csv
