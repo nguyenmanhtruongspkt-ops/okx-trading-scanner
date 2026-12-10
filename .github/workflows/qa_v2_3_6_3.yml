@@ -1,0 +1,26 @@
+name: OKX v2.3.6 QA.3 historical audit
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  historical:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Download real OKX history and replay
+        run: python qa_v2_3_6_3.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: qa-v2-3-6-3
+          path: |
+            qa_data_manifest_v2_3_6_3.json
+            qa_report_v2_3_6_2.json
+            qa_checks_v2_3_6_2.csv
+            qa_replay_events_v2_3_6_2.csv
+          if-no-files-found: warn
