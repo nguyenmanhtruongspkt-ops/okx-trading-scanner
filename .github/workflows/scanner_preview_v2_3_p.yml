@@ -1,0 +1,25 @@
+name: OKX scanner v2.3-P research preview
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  preview:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Run research preview
+        env:
+          SEND_RESEARCH_TELEGRAM: 'true'
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+        run: python scanner_preview_v2_3_p.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: scanner-v2-3-p-preview
+          path: scanner_preview_v2_3_p_report.json
+          if-no-files-found: warn
