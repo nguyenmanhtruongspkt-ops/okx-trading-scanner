@@ -1,0 +1,24 @@
+name: OKX scanner v2.3-P.5 structural filter audit
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  diagnostic:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Run P.5 offline diagnostic
+        run: python qa_scanner_v2_3_p_5.py
+      - name: Upload reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: scanner-v2-3-p-5-audit
+          path: |
+            qa_scanner_v2_3_p_5_report.json
+            qa_scanner_v2_3_p_5_diagnostics.csv
+          if-no-files-found: warn
