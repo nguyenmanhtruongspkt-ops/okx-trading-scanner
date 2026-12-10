@@ -1,0 +1,24 @@
+name: OKX scanner v2.3-P.10 financial model regression QA
+on:
+  workflow_dispatch:
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Run offline P.10 financial QA
+        run: python qa_scanner_v2_3_p_10.py
+      - name: Upload QA reports even on failure
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: scanner-v2-3-p-10-audit
+          if-no-files-found: warn
+          path: |
+            qa_scanner_v2_3_p_10_report.json
+            qa_scanner_v2_3_p_10_regression.csv
