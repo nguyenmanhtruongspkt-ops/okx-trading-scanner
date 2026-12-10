@@ -1,2 +1,3 @@
 id,coin,signal_close_ms,signal_utc,trend,entry_open_ms,entry_proxy,stop_proxy,target_proxy,exit_close_ms,exit_proxy,outcome,gross_r,cost_r,net_r,hold_bars,status
 SOL-1796925600000,SOL,1796925600000,2026-12-10T18:00:00+00:00,MIXED,,,59.43,,,,,,,,0,FILTERED_AT_ENTRY
+SOL-1796940000000,SOL,1796940000000,2026-12-10T22:00:00+00:00,MIXED,,,59.0,,,,,,,,0,AWAIT_ENTRY
