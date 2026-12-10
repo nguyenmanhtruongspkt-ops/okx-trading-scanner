@@ -1,0 +1,23 @@
+name: OKX v2.3.6 QA.1 isolated
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  qa:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Run isolated QA.1
+        run: python qa_v2_3_6_1.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: qa-v2-3-6-1
+          path: |
+            qa_report_v2_3_6_1.json
+            qa_results_v2_3_6_1.csv
+          if-no-files-found: warn
