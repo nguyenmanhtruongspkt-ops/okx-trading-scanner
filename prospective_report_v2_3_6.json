@@ -13,7 +13,7 @@
     "TIME_EXIT": 0
   },
   "status_counts": {
-    "AWAIT_ENTRY": 1
+    "FILTERED_AT_ENTRY": 1
   },
   "warnings": [],
   "limitations": [
