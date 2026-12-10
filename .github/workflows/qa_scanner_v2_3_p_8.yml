@@ -1,0 +1,27 @@
+name: OKX scanner v2.3-P.8 independent structural audit
+on:
+  workflow_dispatch:
+jobs:
+  diagnostic:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Run P.8 audit
+        run: python qa_scanner_v2_3_p_8.py
+      - name: Upload audit and frozen snapshot even on failure
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: scanner-v2-3-p-8-audit
+          if-no-files-found: warn
+          path: |
+            p8_snapshot.json
+            qa_scanner_v2_3_p_7_events.csv
+            qa_scanner_v2_3_p_7_report.json
+            qa_scanner_v2_3_p_8_report.json
+            qa_scanner_v2_3_p_8_diagnostics.csv
