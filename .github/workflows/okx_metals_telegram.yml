@@ -1,0 +1,34 @@
+name: OKX Metals Scanner Telegram v1.1
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '12 * * * *'
+permissions:
+  contents: read
+jobs:
+  metals-telegram:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      SEND_RESEARCH_TELEGRAM: 'false'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Compile
+        run: python -m py_compile okx_metals_scanner.py okx_metals_telegram.py scanner.py scanner_preview_v2_3_p_1.py scanner_preview_v2_3_p_2.py
+      - name: Run metals scanner research
+        run: python okx_metals_scanner.py
+      - name: Send Telegram research digest
+        env:
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+        run: python okx_metals_telegram.py
+      - name: Upload report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: okx-metals-telegram-report
+          path: okx_metals_report.json
+          if-no-files-found: warn
