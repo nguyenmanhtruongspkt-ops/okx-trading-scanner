@@ -1,0 +1,27 @@
+name: US Stock Scanner P2 Research
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  scan:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Install stock data dependencies
+        run: python -m pip install 'yfinance>=0.2.40,<2' pandas
+      - name: Check syntax
+        run: python -m py_compile stock_scanner_p2.py scanner.py scanner_preview_v2_3_p_1.py scanner_preview_v2_3_p_2.py
+      - name: Run research scanner
+        run: python stock_scanner_p2.py
+      - name: Upload report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: us-stock-p2-research
+          path: stock_scanner_p2_report.json
+          if-no-files-found: warn
