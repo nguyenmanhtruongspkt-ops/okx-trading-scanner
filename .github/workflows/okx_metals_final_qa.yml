@@ -1,0 +1,32 @@
+name: OKX Metals Final QA Gate
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  qa:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      SEND_RESEARCH_TELEGRAM: 'false'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Syntax check
+        run: python -m py_compile okx_metals_scanner.py scanner_preview_v2_3_p_1.py scanner_preview_v2_3_p_2.py okx_metals_final_qa.py
+      - name: Run metals scanner research only
+        run: python okx_metals_scanner.py
+      - name: Run QA gate
+        if: always()
+        run: python okx_metals_final_qa.py
+      - name: Upload QA evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: okx-metals-final-qa
+          path: |
+            okx_metals_report.json
+            okx_metals_final_qa_report.json
+          if-no-files-found: warn
