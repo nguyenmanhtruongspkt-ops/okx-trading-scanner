@@ -1,0 +1,27 @@
+name: OKX Metals Scanner v1 Research
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  scan:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      SEND_RESEARCH_TELEGRAM: 'false'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Compile
+        run: python -m py_compile okx_metals_scanner.py scanner.py scanner_preview_v2_3_p_1.py scanner_preview_v2_3_p_2.py
+      - name: Run research scanner
+        run: python okx_metals_scanner.py
+      - name: Upload report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: okx-metals-v1-research
+          path: okx_metals_report.json
+          if-no-files-found: warn
