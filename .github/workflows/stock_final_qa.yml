@@ -1,0 +1,31 @@
+name: US Stock Final QA Gate
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  qa:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Install scanner dependencies
+        run: python -m pip install --disable-pip-version-check yfinance pandas numpy requests
+      - name: Compile
+        run: python -m py_compile stock_scanner_p2.py stock_final_qa.py
+      - name: Run stock scanner research only
+        run: python stock_scanner_p2.py
+      - name: Audit report
+        run: python stock_final_qa.py stock_scanner_p2_report.json
+      - name: Upload evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: us-stock-final-qa
+          path: |
+            stock_scanner_p2_report.json
+            stock_final_qa_result.json
+          if-no-files-found: warn
