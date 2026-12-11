@@ -1,0 +1,44 @@
+name: OKX Metals Frozen Replay QA
+on:
+  workflow_dispatch:
+    inputs:
+      capture_new_snapshot:
+        description: 'Capture a NEW snapshot? false uses tracked snapshot (recommended after first run)'
+        required: true
+        type: boolean
+        default: false
+permissions:
+  contents: read
+jobs:
+  replay:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      SEND_RESEARCH_TELEGRAM: 'false'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Compile
+        run: python -m py_compile scanner.py scanner_preview_v2_3_p_1.py scanner_preview_v2_3_p_2.py okx_metals_scanner.py okx_metals_frozen_replay.py
+      - name: Capture new snapshot or replay committed snapshot
+        env:
+          CAPTURE: ${{ inputs.capture_new_snapshot }}
+        run: |
+          if [ "$CAPTURE" = "true" ]; then
+            python okx_metals_frozen_replay.py --capture
+          else
+            test -f okx_metals_frozen_snapshot.json || { echo 'No committed snapshot. First run with capture_new_snapshot=true, then commit downloaded snapshot.'; exit 2; }
+            python okx_metals_frozen_replay.py
+          fi
+      - name: Upload QA artifacts
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: okx-metals-frozen-replay
+          path: |
+            okx_metals_frozen_snapshot.json
+            okx_metals_frozen_replay_report.json
+            okx_metals_frozen_replay_events.json
+          if-no-files-found: warn
