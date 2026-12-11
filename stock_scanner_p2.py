@@ -10,7 +10,7 @@ NY = ZoneInfo('America/New_York')
 
 def fetch_stock(ticker):
     import yfinance as yf
-    df = yf.Ticker(ticker).history(period='60d', interval='1h', auto_adjust=True, prepost=False)
+    df = yf.Ticker(ticker).history(period='180d', interval='1h', auto_adjust=True, prepost=False)
     if df.empty:
         raise ValueError('No hourly data')
     rows=[]
