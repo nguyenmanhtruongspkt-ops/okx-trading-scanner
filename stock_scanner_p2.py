@@ -22,7 +22,7 @@ def fetch_stock(ticker):
         vals=[float(x[k]) for k in ('Open','High','Low','Close')]
         if min(vals)<=0 or not (vals[1]>=max(vals[0],vals[3]) and vals[2]<=min(vals[0],vals[3])):
             continue
-        rows.append(dict(ts=int(dt.timestamp()*1000),o=vals[0],h=vals[1],l=vals[2],c=vals[3],session=local.date().isoformat()))
+        rows.append(dict(ts=int(dt.timestamp()*1000),o=vals[0],h=vals[1],l=vals[2],c=vals[3],session=local.date().isoformat(),volume=float(x['Volume'])))
     rows.sort(key=lambda x:x['ts'])
     # Yahoo's last bar can be live. Conservative: omit current NY session entirely.
     today=datetime.now(NY).date().isoformat()
@@ -39,7 +39,7 @@ def synthetic_four_hour(rows):
         day=list(group)
         for i in range(0,len(day)-3,4):
             block=day[i:i+4]
-            out.append(dict(ts=block[0]['ts'],o=block[0]['o'],h=max(x['h'] for x in block),l=min(x['l'] for x in block),c=block[-1]['c']))
+            out.append(dict(ts=block[0]['ts'],o=block[0]['o'],h=max(x['h'] for x in block),l=min(x['l'] for x in block),c=block[-1]['c'],volume=sum(x['volume'] for x in block)))
     return out
 
 
