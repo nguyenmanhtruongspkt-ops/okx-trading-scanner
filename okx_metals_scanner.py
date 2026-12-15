@@ -30,7 +30,7 @@ def candles(inst,bar,need):
     return rows[-need:]
 def run():
     from scanner import trend4, patterns
-    from scanner_preview_v2_3_p_1 import evaluate_candidate
+    from scanner_preview_metals_p1 import evaluate_candidate
     from scanner_preview_v2_3_p_2 import rank_candidate
     result={'version':'OKX-METALS-V1-RESEARCH','generated_utc':datetime.datetime.now(datetime.timezone.utc).isoformat(),'mode':'RESEARCH_ONLY_NO_ORDERS','rows':[],'errors':[], 'warnings':['P.1 crypto fee/slippage assumptions are provisional for metals; funding, mark price and actual fills excluded.','Ranking and structural pivots have not passed metals-specific QA.','Quantity in P.1 is base asset units, NOT OKX integer contracts; execution eligibility is unverified.']}
     for inst in IDS:
