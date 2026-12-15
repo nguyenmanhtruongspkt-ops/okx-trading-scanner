@@ -1,0 +1,43 @@
+name: Split Crypto and Metals R-R Research Thresholds
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  split:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: true
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Apply safe split
+        run: python separate_rr_thresholds.py
+      - name: Compile updated modules
+        run: python -m py_compile scanner_preview_v2_3_p_1.py scanner_preview_metals_p1.py okx_metals_scanner.py scanner_preview_v2_3_p_2.py
+      - name: Verify exact thresholds and import
+        run: |
+          python - <<'PY'
+          import ast
+          from pathlib import Path
+          def threshold(path):
+              tree=ast.parse(Path(path).read_text())
+              vals=[node.value.value for node in tree.body if isinstance(node,ast.Assign) and any(isinstance(t,ast.Name) and t.id=='MIN_NET_RR' for t in node.targets) and isinstance(node.value,ast.Constant)]
+              assert len(vals)==1
+              return float(vals[0])
+          assert threshold('scanner_preview_v2_3_p_1.py')==1.5
+          assert threshold('scanner_preview_metals_p1.py')==2.0
+          assert 'from scanner_preview_metals_p1 import evaluate_candidate' in Path('okx_metals_scanner.py').read_text()
+          print('PASS: independent Crypto=1.5 and Metals=2.0')
+          PY
+      - name: Commit only three affected files
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add scanner_preview_v2_3_p_1.py scanner_preview_metals_p1.py okx_metals_scanner.py
+          if ! git diff --cached --quiet; then
+            git commit -m 'Split research R-R thresholds: Crypto 1.5, Metals 2.0'
+            git push
+          fi
