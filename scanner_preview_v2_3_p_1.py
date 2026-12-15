@@ -4,7 +4,7 @@ from pathlib import Path
 from datetime import datetime,timezone
 from scanner import COINS,fetch,trend4,patterns
 
-EQUITY=350.0;RISK_PCT=.5;FEE_BPS=5.;SLIP_BPS=2.;MIN_ATR=.5;MAX_COST_R=.25;MIN_NET_RR=2.;MAX_AGE_MIN=90
+EQUITY=350.0;RISK_PCT=.5;FEE_BPS=5.;SLIP_BPS=2.;MIN_ATR=.5;MAX_COST_R=.25;MIN_NET_RR=1.5;MAX_AGE_MIN=90
 
 def atr(rows,n=14):
     if len(rows)<n+1:return None
