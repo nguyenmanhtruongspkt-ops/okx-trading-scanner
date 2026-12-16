@@ -14,6 +14,11 @@ jobs:
           python-version: '3.11'
       - name: Compile
         run: python -m py_compile okx_equity_perps_scanner.py scanner.py scanner_preview_v2_3_p_1.py scanner_preview_v2_3_p_2.py
+      - name: Verify Equity module
+        run: |
+            pwd
+            ls -l scanner_preview_equity_p1.py
+            python -c "from scanner_preview_equity_p1 import evaluate_candidate; print('Equity module OK')"
       - name: Scan only listed contracts
         run: python okx_equity_perps_scanner.py
       - name: Upload report
