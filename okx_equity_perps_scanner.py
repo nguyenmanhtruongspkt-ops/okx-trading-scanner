@@ -23,7 +23,7 @@ def fetch(inst,bar,limit=100):
 
 def main():
     from scanner import trend4,patterns
-    from scanner_preview_equity_p1.py import evaluate_candidate
+    from scanner_preview_equity_p1 import evaluate_candidate
     from scanner_preview_v2_3_p_2 import rank_candidate
     all_swaps=get('/api/v5/public/instruments',{'instType':'SWAP'})
     report={'version':'OKX-EQUITY-PERPS-V1','generated_utc':datetime.datetime.now(datetime.timezone.utc).isoformat(),'mode':'RESEARCH_ONLY_NO_ORDERS','rows':[],'errors':[],
