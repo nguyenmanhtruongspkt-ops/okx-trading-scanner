@@ -1,0 +1,34 @@
+name: OKX Equity Perps Telegram v1.1
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '22 * * * *'
+permissions:
+  contents: read
+jobs:
+  equity-alert:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Verify modules and syntax
+        run: |
+          python -m py_compile scanner.py scanner_preview_equity_p1.py scanner_preview_v2_3_p_2.py okx_equity_perps_scanner.py okx_equity_telegram.py
+          python -c "from scanner_preview_equity_p1 import evaluate_candidate; print('Equity module OK')"
+      - name: Run research scanner
+        run: python okx_equity_perps_scanner.py
+      - name: Send Telegram summary
+        env:
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+        run: python okx_equity_telegram.py
+      - name: Upload report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: okx-equity-telegram-report
+          path: okx_equity_perps_report.json
+          if-no-files-found: warn
