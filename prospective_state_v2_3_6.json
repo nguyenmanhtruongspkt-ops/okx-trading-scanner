@@ -266,15 +266,35 @@
       "stop_proxy": 420.73,
       "target_proxy": 410.46999999999997,
       "trend": "DOWN"
+    },
+    {
+      "atr_at_signal": 0.005421428571428569,
+      "coin": "XRP",
+      "cost_r": null,
+      "entry_open_ms": null,
+      "entry_proxy": null,
+      "exit_close_ms": null,
+      "exit_proxy": null,
+      "gross_r": null,
+      "hold_bars": 0,
+      "id": "XRP-1797739200000",
+      "net_r": null,
+      "outcome": null,
+      "signal_close_ms": 1797739200000,
+      "signal_utc": "2026-12-20T04:00:00+00:00",
+      "status": "AWAIT_ENTRY",
+      "stop_proxy": 0.7825,
+      "target_proxy": null,
+      "trend": "UP"
     }
   ],
   "freeze_ms": 1796802201475,
   "last_seen": {
-    "BNB": 1797735600000,
-    "BTC": 1797735600000,
-    "ETH": 1797735600000,
-    "SOL": 1797735600000,
-    "XRP": 1797735600000
+    "BNB": 1797739200000,
+    "BTC": 1797739200000,
+    "ETH": 1797739200000,
+    "SOL": 1797739200000,
+    "XRP": 1797739200000
   },
   "scanner_sha256": "86ccc43fae54a406483648da75053a2d2b9e08b4ed593795bf827e05232a9125",
   "study_sha256": "5eaead137df3383b823c76571a6500ec8e85e859433f322f6be4b602963f4c2f",
