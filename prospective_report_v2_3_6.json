@@ -13,7 +13,7 @@
     "TIME_EXIT": 1
   },
   "status_counts": {
-    "AWAIT_ENTRY": 1,
+    "ACTIVE": 1,
     "CLOSED": 8,
     "FILTERED_AT_ENTRY": 12
   },
