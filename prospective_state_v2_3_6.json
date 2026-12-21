@@ -342,7 +342,7 @@
       "outcome": null,
       "signal_close_ms": 1797825600000,
       "signal_utc": "2026-12-21T04:00:00+00:00",
-      "status": "AWAIT_ENTRY",
+      "status": "FILTERED_AT_ENTRY",
       "stop_proxy": 45812.9,
       "target_proxy": null,
       "trend": "UP"
@@ -362,7 +362,7 @@
       "outcome": null,
       "signal_close_ms": 1797825600000,
       "signal_utc": "2026-12-21T04:00:00+00:00",
-      "status": "AWAIT_ENTRY",
+      "status": "FILTERED_AT_ENTRY",
       "stop_proxy": 0.7688,
       "target_proxy": null,
       "trend": "MIXED"
@@ -370,11 +370,11 @@
   ],
   "freeze_ms": 1796802201475,
   "last_seen": {
-    "BNB": 1797825600000,
-    "BTC": 1797825600000,
-    "ETH": 1797825600000,
-    "SOL": 1797825600000,
-    "XRP": 1797825600000
+    "BNB": 1797829200000,
+    "BTC": 1797829200000,
+    "ETH": 1797829200000,
+    "SOL": 1797829200000,
+    "XRP": 1797829200000
   },
   "scanner_sha256": "86ccc43fae54a406483648da75053a2d2b9e08b4ed593795bf827e05232a9125",
   "study_sha256": "5eaead137df3383b823c76571a6500ec8e85e859433f322f6be4b602963f4c2f",
