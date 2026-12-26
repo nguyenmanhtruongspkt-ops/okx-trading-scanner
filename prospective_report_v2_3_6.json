@@ -14,9 +14,8 @@
   },
   "status_counts": {
     "ACTIVE": 1,
-    "AWAIT_ENTRY": 1,
     "CLOSED": 11,
-    "FILTERED_AT_ENTRY": 12
+    "FILTERED_AT_ENTRY": 13
   },
   "warnings": [],
   "limitations": [
