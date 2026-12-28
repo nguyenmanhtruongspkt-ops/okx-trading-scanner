@@ -13,9 +13,9 @@
     "TIME_EXIT": 2
   },
   "status_counts": {
-    "AWAIT_ENTRY": 3,
+    "ACTIVE": 2,
     "CLOSED": 12,
-    "FILTERED_AT_ENTRY": 13
+    "FILTERED_AT_ENTRY": 14
   },
   "warnings": [],
   "limitations": [
