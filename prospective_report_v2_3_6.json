@@ -3,7 +3,7 @@
   "frozen_at_utc": "2026-12-09T07:43:21.475000+00:00",
   "frozen_scanner_sha256": "86ccc43fae54a406483648da75053a2d2b9e08b4ed593795bf827e05232a9125",
   "frozen_study_sha256": "5eaead137df3383b823c76571a6500ec8e85e859433f322f6be4b602963f4c2f",
-  "total_candidates": 28,
+  "total_candidates": 29,
   "closed": 12,
   "mean_net_r": -0.76107,
   "sum_net_r": -9.13289,
@@ -14,6 +14,7 @@
   },
   "status_counts": {
     "ACTIVE": 2,
+    "AWAIT_ENTRY": 1,
     "CLOSED": 12,
     "FILTERED_AT_ENTRY": 14
   },
