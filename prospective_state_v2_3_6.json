@@ -649,7 +649,7 @@
       "outcome": null,
       "signal_close_ms": 1798657200000,
       "signal_utc": "2026-12-30T19:00:00+00:00",
-      "status": "AWAIT_ENTRY",
+      "status": "FILTERED_AT_ENTRY",
       "stop_proxy": 0.7456,
       "target_proxy": null,
       "trend": "DOWN"
@@ -657,11 +657,11 @@
   ],
   "freeze_ms": 1796802201475,
   "last_seen": {
-    "BNB": 1798657200000,
-    "BTC": 1798657200000,
-    "ETH": 1798657200000,
-    "SOL": 1798657200000,
-    "XRP": 1798657200000
+    "BNB": 1798660800000,
+    "BTC": 1798660800000,
+    "ETH": 1798660800000,
+    "SOL": 1798660800000,
+    "XRP": 1798660800000
   },
   "scanner_sha256": "86ccc43fae54a406483648da75053a2d2b9e08b4ed593795bf827e05232a9125",
   "study_sha256": "5eaead137df3383b823c76571a6500ec8e85e859433f322f6be4b602963f4c2f",
