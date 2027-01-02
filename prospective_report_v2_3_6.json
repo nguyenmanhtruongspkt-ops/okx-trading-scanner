@@ -4,19 +4,17 @@
   "frozen_scanner_sha256": "86ccc43fae54a406483648da75053a2d2b9e08b4ed593795bf827e05232a9125",
   "frozen_study_sha256": "5eaead137df3383b823c76571a6500ec8e85e859433f322f6be4b602963f4c2f",
   "total_candidates": 35,
-  "closed": 14,
-  "mean_net_r": -0.39408,
-  "sum_net_r": -5.51717,
+  "closed": 15,
+  "mean_net_r": -0.4424,
+  "sum_net_r": -6.63594,
   "outcomes": {
     "TARGET_FIRST": 3,
-    "STOP_FIRST": 9,
+    "STOP_FIRST": 10,
     "TIME_EXIT": 2
   },
   "status_counts": {
-    "ACTIVE": 1,
-    "AWAIT_ENTRY": 1,
-    "CLOSED": 14,
-    "FILTERED_AT_ENTRY": 19
+    "CLOSED": 15,
+    "FILTERED_AT_ENTRY": 20
   },
   "warnings": [],
   "limitations": [
